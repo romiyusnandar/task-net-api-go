@@ -37,6 +37,11 @@ func (s *UserStore) GetByUsername(username string) (*models.User, error) {
 	return scanUser(row)
 }
 
+func (s *UserStore) UpdatePassword(id int64, passwordHash string) error {
+	_, err := s.DB.Exec(`UPDATE users SET password_hash = ? WHERE id = ?`, passwordHash, id)
+	return err
+}
+
 func (s *UserStore) GetByID(id int64) (*models.User, error) {
 	row := s.DB.QueryRow(
 		`SELECT id, username, password_hash, role, created_at FROM users WHERE id = ?`,

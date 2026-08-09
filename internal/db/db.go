@@ -63,6 +63,13 @@ func migrate(conn *sql.DB) error {
 		size INTEGER NOT NULL,
 		created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 	);
+
+	CREATE TABLE IF NOT EXISTS password_reset_tokens (
+		token TEXT PRIMARY KEY,
+		user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+		expires_at DATETIME NOT NULL,
+		used INTEGER NOT NULL DEFAULT 0
+	);
 	`
 	_, err := conn.Exec(schema)
 	return err

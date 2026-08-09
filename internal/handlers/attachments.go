@@ -18,11 +18,11 @@ import (
 const maxUploadSize = 10 << 20 // 10 MiB
 
 var allowedExtensions = map[string]bool{
-	".txt": true,
-	".md":  true,
-	".pdf": true,
-	".png": true,
-	".jpg": true,
+	".txt":  true,
+	".md":   true,
+	".pdf":  true,
+	".png":  true,
+	".jpg":  true,
 	".jpeg": true,
 }
 
