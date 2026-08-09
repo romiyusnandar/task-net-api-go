@@ -1,0 +1,14 @@
+version: "1"
+auto_review: true
+language: en
+tone: concise
+severity_threshold: balanced
+analysis_focus:
+  security: true
+  performance: true
+  bugs: true
+  code_style: true
+review_rules:
+  ignore_paths:
+    - "vendor/**"
+    - "**/*.lock"
