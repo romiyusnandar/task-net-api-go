@@ -26,10 +26,12 @@ func main() {
 	sessions := &store.SessionStore{DB: conn}
 	tasks := &store.TaskStore{DB: conn}
 	attachments := &store.AttachmentStore{DB: conn}
+	resets := &store.PasswordResetStore{DB: conn}
 
 	authHandler := &handlers.AuthHandler{Users: users, Sessions: sessions}
 	taskHandler := &handlers.TaskHandler{Tasks: tasks}
 	attachmentHandler := &handlers.AttachmentHandler{Tasks: tasks, Attachments: attachments, UploadDir: uploadDir}
+	resetHandler := &handlers.PasswordResetHandler{Users: users, Resets: resets}
 
 	requireAuth := middleware.RequireAuth(sessions)
 
@@ -37,6 +39,8 @@ func main() {
 	mux.HandleFunc("POST /api/register", authHandler.Register)
 	mux.HandleFunc("POST /api/login", authHandler.Login)
 	mux.HandleFunc("POST /api/logout", authHandler.Logout)
+	mux.HandleFunc("POST /api/password-reset/request", resetHandler.RequestReset)
+	mux.HandleFunc("POST /api/password-reset/confirm", resetHandler.ConfirmReset)
 
 	mux.Handle("GET /api/tasks", requireAuth(http.HandlerFunc(taskHandler.List)))
 	mux.Handle("POST /api/tasks", requireAuth(http.HandlerFunc(taskHandler.Create)))
