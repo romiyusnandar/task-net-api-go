@@ -37,6 +37,7 @@ func main() {
 	mux.HandleFunc("POST /api/register", authHandler.Register)
 	mux.HandleFunc("POST /api/login", authHandler.Login)
 	mux.HandleFunc("POST /api/logout", authHandler.Logout)
+	mux.Handle("POST /api/auth/api-token", requireAuth(http.HandlerFunc(authHandler.IssueAPIToken)))
 
 	mux.Handle("GET /api/tasks", requireAuth(http.HandlerFunc(taskHandler.List)))
 	mux.Handle("POST /api/tasks", requireAuth(http.HandlerFunc(taskHandler.Create)))

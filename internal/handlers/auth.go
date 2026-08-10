@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"time"
 	"unicode/utf8"
 
@@ -91,6 +92,31 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		SameSite: http.SameSiteStrictMode,
 	})
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
+// IssueAPIToken mints a long-lived JWT for API/integration clients,
+// scoped to the authenticated session's user.
+func (h *AuthHandler) IssueAPIToken(w http.ResponseWriter, r *http.Request) {
+	cookie, err := r.Cookie("session_token")
+	if err != nil {
+		http.Error(w, "not authenticated", http.StatusUnauthorized)
+		return
+	}
+	userID, err := h.Sessions.GetUserID(cookie.Value)
+	if err != nil {
+		http.Error(w, "not authenticated", http.StatusUnauthorized)
+		return
+	}
+
+	locale := util.PreferredLanguage(r.Header.Get("Accept-Language"))
+
+	token, err := util.NewAPIToken(strconv.FormatInt(userID, 10), 30*24*time.Hour)
+	if err != nil {
+		http.Error(w, "could not create api token", http.StatusInternalServerError)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]string{"api_token": token, "locale": locale})
 }
 
 func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
